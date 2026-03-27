@@ -3394,7 +3394,13 @@
                         </div>
                     </div>
                 </div>
-                <span class="close-modal-btn" id="closeExpandedExamsBtn" style="font-size: 32px;">&times;</span>
+                
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="save-note-btn" id="expandedAddNewExamBtn" style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 16px; background-color: #007bff;">
+                        <i class="fa-solid fa-plus"></i> Yeni Deneme Ekle
+                    </button>
+                    <span class="close-modal-btn" id="closeExpandedExamsBtn" style="font-size: 32px;">&times;</span>
+                </div>
             </div>
             
             <div class="modal-body" style="flex: 1; display: flex; flex-direction: row; overflow: hidden; padding: 0;">
@@ -3445,6 +3451,24 @@
                 
                 <div id="expandedChartsContainer" style="flex: 1; overflow-y: auto; padding: 25px; display: flex; flex-direction: column; gap: 20px;">
                     
+                    <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 20px; border-radius: 12px; border: 1px solid #eef2f5;">
+                        <span style="font-size: 14px; font-weight: 800; color: #555;"><i class="fa-solid fa-chart-area" style="color:#007bff; margin-right: 5px;"></i> Detaylı Analiz Grafikleri</span>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 8px; background: #f8fbff; padding: 4px 10px; border-radius: 8px; border: 1px solid #cce5ff;">
+                                <div id="customTrendPeriodToggle" data-period="week" style="display: flex; background: #e9ecef; border-radius: 12px; padding: 2px; cursor: pointer; border: 1px solid #dee2e6; user-select: none;" onclick="window.toggleTrendPeriod()">
+                                    <div id="periodWeekBtn" style="padding: 2px 8px; font-size: 10px; font-weight: 800; border-radius: 10px; transition: all 0.3s ease; background: #007bff; color: #fff; box-shadow: 0 2px 4px rgba(0,123,255,0.3);">Hafta</div>
+                                    <div id="periodMonthBtn" style="padding: 2px 8px; font-size: 10px; font-weight: 800; border-radius: 10px; transition: all 0.3s ease; background: transparent; color: #6c757d;">Ay</div>
+                                </div>
+                                <span style="color: #cce5ff; margin: 0 -2px;">|</span>
+                                <span id="expandedTrendlineSlopeText" style="font-size: 11px; font-weight: 800; color: #888; min-width: 85px; text-align: center;" data-custom-title="Ortalama Net Değişimi">0.00 net/hf</span>
+                                <label class="switch" style="margin: 0; transform: scale(0.7); transform-origin: center;" data-custom-title="Eğilim (Trend) Çizgisini Aç/Kapat">
+                                    <input type="checkbox" id="expandedTrendlineToggle">
+                                    <span class="slider" style="border-radius: 16px;"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
                     <div style="background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #eef2f5;">
                         <h4 style="margin-bottom: 15px; color: #333; font-size: 16px; font-weight: 800;"><i class="fa-solid fa-chart-line" style="color:#007bff; margin-right: 5px;"></i> Genel Net Gidişatı</h4>
                         <div style="height: 280px; position: relative;">
@@ -3565,6 +3589,20 @@
             <div class="modal-footer" style="border-bottom-left-radius: 14px; border-bottom-right-radius: 14px;">
                 <button class="cancel-note-btn" id="cancelExamSortBtn">İptal</button>
                 <button class="save-note-btn" id="applyExamSortBtn" style="background-color: #007bff;">Uygula</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="filterClearConfirmModal" class="custom-modal" style="z-index: 3600; display: none;">
+        <div class="custom-modal-content" style="max-width: 400px; text-align: center; padding: 30px;">
+            
+            <i class="fa-solid fa-filter" style="font-size: 50px; color: #f39c12; margin-bottom: 20px; display: block;"></i>
+            
+            <h3 style="margin-bottom: 10px; color: #333; font-size: 20px;">Filtre Değişikliği Onayı</h3>
+            <p style="color: #666; font-size: 14px; margin-bottom: 25px; line-height: 1.5;">Filtrelerde değişiklik yaptınız (veya sıfırladınız) ancak henüz uygulamadınız. Bu değişikliğin uygulanmasını onaylıyor musunuz?</p>
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                <button class="cancel-note-btn" id="cancelFilterChangeBtn" style="padding: 10px 20px;">Vazgeç</button>
+                <button class="save-note-btn" id="yesFilterClearBtn" style="padding: 10px 20px; background-color: #007bff;">Evet, Uygula</button>
             </div>
         </div>
     </div>
@@ -4972,12 +5010,22 @@
                 });
             };
 
-            renderMiniList(tytList, tytExams, "Henüz TYT denemesi eklemedin...");
-            renderMiniList(aytList, aytExams, "Henüz AYT denemesi eklemedin...");
-            
-            // GRAFİĞİ ASLA UNUTMA: Liste her yenilendiğinde grafik de güncellenir!
-            if(typeof updateChart === 'function') updateChart();
+        renderMiniList(tytList, tytExams, "Henüz TYT denemesi eklemedin...");
+        renderMiniList(aytList, aytExams, "Henüz AYT denemesi eklemedin...");
+        
+        // GRAFİĞİ ASLA UNUTMA: Liste her yenilendiğinde grafik de güncellenir!
+        if(typeof updateChart === 'function') updateChart();
+
+        // YENİ EKLENEN: Büyük analiz ekranı (Expanded Modal) açıksa onu da anında güncelle!
+        const expandedExamsModal = document.getElementById('expandedExamsModal');
+        if (expandedExamsModal && expandedExamsModal.style.display === 'flex') {
+            if (typeof window.renderExpandedExamsView === 'function') {
+                window.renderExpandedExamsView();
+            }
         }
+    }
+
+    window.renderExamsToScreen = renderExamsToScreen;
 
         // =================================================================
         // --- DENEME LİSTELERİ İÇİN YUMUŞAK & YAVAŞ KAYDIRMA MOTORU ---
@@ -5004,9 +5052,22 @@
                 .filter(e => e.type === currentChartType)
                 .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-            const labels = filteredExams.map(e => formatDateToTurkish(e.date));
-            const dataPoints = filteredExams.map(e => parseFloat(e.net));
-            const examTitles = filteredExams.map(e => e.title); // YENİ: Başlıklar dizisi çekildi
+            // YENİ: Verileri kategori yerine {x: zaman(ms), y: net} formatında koordinatlara dönüştürüyoruz
+            const examData = filteredExams.map(e => ({
+                x: new Date(e.date).getTime(), // Çizgideki gerçek mesafeyi ayarlayacak zaman damgası
+                y: parseFloat(e.net),
+                title: e.title,
+                dateStr: formatDateToTurkish(e.date) // Tooltip'te okumak için
+            }));
+
+            // YENİ EKLENEN: X Eksenini 2 gün geriye ve ileriye esnetme payı (1 Gün = 86400000 ms)
+            let xAxisMin = undefined;
+            let xAxisMax = undefined;
+            if (filteredExams.length > 0) {
+                const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
+                xAxisMin = new Date(filteredExams[0].date).getTime() - twoDaysMs;
+                xAxisMax = new Date(filteredExams[filteredExams.length - 1].date).getTime() + twoDaysMs;
+            }
 
             if (netChartInstance) {
                 netChartInstance.destroy();
@@ -5015,10 +5076,9 @@
             netChartInstance = new Chart(canvasEl, {
                 type: 'line',
                 data: {
-                    labels: labels,
                     datasets: [{
                         label: 'Net Skoru',
-                        data: dataPoints,
+                        data: examData,
                         borderColor: currentChartType === 'tyt' ? '#007bff' : '#ffc107', 
                         backgroundColor: currentChartType === 'tyt' ? 'rgba(0, 123, 255, 0.1)' : 'rgba(255, 193, 7, 0.1)',
                         borderWidth: 2,
@@ -5035,17 +5095,30 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: {
-                        x: { ticks: { font: { size: 10 } }, grid: { display: false } },
+                        x: { 
+                            type: 'linear', // YENİ: Doğrusal(Zaman bazlı) eksen aktif!
+                            min: xAxisMin,
+                            max: xAxisMax,
+                            ticks: { 
+                                font: { size: 10 },
+                                maxRotation: 45,
+                                callback: function(value) {
+                                    // Sayısal değeri X ekseninde GG.AA.YYYY formatında tarihe çevir
+                                    const d = new Date(value);
+                                    return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+                                }
+                            }, 
+                            grid: { display: false } 
+                        },
                         y: { beginAtZero: true, min: 0, ticks: { font: { size: 10 } }, border: { dash: [4, 4] } }
                     },
                     plugins: {
                         legend: { display: false }, 
                         tooltip: { 
                             callbacks: { 
-                                // YENİ: Tooltip başlığında Deneme Adı ve Tarih yazar
                                 title: function(tooltipItems) {
-                                    const index = tooltipItems[0].dataIndex;
-                                    return examTitles[index] + ' (' + labels[index] + ')';
+                                    const raw = tooltipItems[0].raw;
+                                    return raw.title + ' (' + raw.dateStr + ')';
                                 },
                                 label: function(context) { return ' ' + context.parsed.y + ' Net'; } 
                             } 
@@ -8225,6 +8298,27 @@
             window.renderExpandedExamsView();
         });
 
+        // YENİ: Deneme Analiz Merkezi "Yeni Deneme Ekle" Butonu
+        document.getElementById('expandedAddNewExamBtn')?.addEventListener('click', () => {
+            // Ana ekrandaki ekleme butonunu tetikleyerek aynı modalın açılmasını sağlarız
+            document.getElementById('openExamModalBtn').click(); 
+        });
+
+        // YENİ: Filtreleri Temizle Butonunu Aktif Etme
+        document.getElementById('clearExamFilterBtn')?.addEventListener('click', () => {
+            // 1. Filtre değişkenlerini tamamen sıfırla
+            advExamFilter = { preset: 'all', start: '', end: '', subject: 'total', min: '', max: '' };
+            
+            // 2. Modalın içindeki inputları ve menüleri sıfırlanan değerlere eşitle
+            window.syncExamModalsWithState(); 
+            
+            // 3. Arka plandaki çizimi (grafik ve liste) sıfırlanmış filtrelerle tekrar çiz
+            window.renderExpandedExamsView();
+            
+            // 4. Modalı kapat
+            document.getElementById('examFilterModal').style.display = 'none';
+        });
+
         // FİLTRE UYGULAMA (GELİŞMİŞ GÜVENLİK VE MAX NET KONTROLÜ)
         document.getElementById('applyExamFilterBtn')?.addEventListener('click', () => {
             const startD = document.getElementById('ef-startDate').value;
@@ -8279,6 +8373,40 @@
             document.getElementById('examSortModal').style.display = 'none';
         });
 
+        // =================================================================
+        // --- LİNEER FİT (TREND) HESAPLAYICI VE ZAMAN EKSENİ (X/Y) UYUMLU ---
+        // =================================================================
+        function calculateLinearFitWithNulls(dataWithDatesAndNets) {
+            const validPoints = dataWithDatesAndNets.filter(e => e.net !== null && e.net !== undefined && !isNaN(e.net));
+            if (validPoints.length < 2) return { points: [], slopePerMonth: 0 };
+
+            const t0 = new Date(validPoints[0].date).getTime();
+            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+            const n = validPoints.length;
+
+            validPoints.forEach(e => {
+                const x = (new Date(e.date).getTime() - t0) / (1000 * 60 * 60 * 24);
+                const y = parseFloat(e.net);
+                sumX += x; sumY += y; sumXY += x * y; sumX2 += x * x;
+            });
+
+            const denominator = (n * sumX2 - sumX * sumX);
+            let m = 0, b = sumY / n;
+            if (denominator !== 0) {
+                m = (n * sumXY - sumX * sumY) / denominator;
+                b = (sumY - m * sumX) / n;
+            }
+
+            // Trend çizgisinin noktalarını X (Tarih damgası) ve Y (Beklenen net) olarak veriyoruz
+            const fitPoints = dataWithDatesAndNets.map(e => {
+                const timestamp = new Date(e.date).getTime();
+                const xDays = (timestamp - t0) / (1000 * 60 * 60 * 24);
+                return { x: timestamp, y: m * xDays + b, isTrend: true };
+            });
+
+            return { points: fitPoints, slopePerMonth: m * 30, slopePerWeek: m * 7 };
+        }
+
         // --- ANA ÇİZİM VE FİLTRELEME MOTORU ---
         window.renderExpandedExamsView = function() {
             const listContainer = document.getElementById('expandedExamsList');
@@ -8305,7 +8433,6 @@
             } else if(advExamFilter.preset === 'custom' && advExamFilter.start && advExamFilter.end) {
                 const sD = new Date(advExamFilter.start); 
                 const eD = new Date(advExamFilter.end);
-                // YENİ: Bitiş tarihini gece 23:59:59 yaparak o günü de dahil ediyoruz
                 eD.setHours(23, 59, 59, 999);
                 filtered = filtered.filter(e => { const d = new Date(e.date); return d >= sD && d <= eD; });
             }
@@ -8348,7 +8475,7 @@
 
             countDisplay.innerText = sortedForList.length;
 
-            // X BUTONLARININ GÖRÜNÜRLÜĞÜ (Filtre veya sıralama varsa kırmızı X butonunu göster)
+            // X BUTONLARININ GÖRÜNÜRLÜĞÜ
             const btnSortReset = document.getElementById('resetExamSortBtn');
             const btnFilterReset = document.getElementById('resetExamFilterBtn');
             if(btnSortReset) btnSortReset.style.display = (advExamSort.criteria !== 'date-desc' || advExamSort.subject !== 'total') ? 'flex' : 'none';
@@ -8385,10 +8512,13 @@
                 });
             }
 
-            // 5. GRAFİKLER İÇİN VERİ HAZIRLIĞI
-            const labels = sortedForCharts.map(e => formatDateToTurkish(e.date));
-            const titles = sortedForCharts.map(e => e.title);
-            const mainNets = sortedForCharts.map(e => parseFloat(e.net));
+            // 5. GRAFİKLER İÇİN ZAMAN (X Ekseni) DEĞERLERİ HAZIRLIĞI
+            const mainData = sortedForCharts.map(e => ({
+                x: new Date(e.date).getTime(),
+                y: parseFloat(e.net),
+                title: e.title,
+                dateStr: formatDateToTurkish(e.date)
+            }));
 
             const subjectMap = {}; 
             const allSubjects = new Set();
@@ -8405,26 +8535,105 @@
                 });
             });
 
+            // TREND (LİNEER FİT) AYARLARI
+            const isTrendlineActive = document.getElementById('expandedTrendlineToggle')?.checked;
+            const trendColor = 'rgba(255, 99, 132, 0.4)'; 
+
+            // YENİ EKLENEN: Büyük grafiklerde de X Eksenini 2 gün esnetme
+            let xAxisMin = undefined;
+            let xAxisMax = undefined;
+            if (sortedForCharts.length > 0) {
+                const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
+                xAxisMin = new Date(sortedForCharts[0].date).getTime() - twoDaysMs;
+                xAxisMax = new Date(sortedForCharts[sortedForCharts.length - 1].date).getTime() + twoDaysMs;
+            }
+
             // 6. ANA GRAFİĞİ ÇİZ
             if(expandedMainChartInstance) expandedMainChartInstance.destroy();
             const mainColor = currentExpandedTab === 'tyt' ? '#007bff' : '#ffc107';
             const mainBgColor = currentExpandedTab === 'tyt' ? 'rgba(0, 123, 255, 0.15)' : 'rgba(255, 193, 7, 0.15)';
 
+            const mainDatasets = [{
+                label: 'Genel Net', data: mainData, borderColor: mainColor, backgroundColor: mainBgColor,
+                borderWidth: 3, pointBackgroundColor: '#fff', pointBorderColor: mainColor, pointBorderWidth: 3,
+                pointRadius: 6, pointHoverRadius: 8, fill: true, tension: 0.3, order: 2 
+            }];
+
+            const mainDataWithDates = sortedForCharts.map(e => ({date: e.date, net: parseFloat(e.net)}));
+            const mainTrendData = calculateLinearFitWithNulls(mainDataWithDates);
+
+            // ANA GRAFİK EĞİM YAZISI
+            const slopeTextEl = document.getElementById('expandedTrendlineSlopeText');
+            if (slopeTextEl) {
+                if (sortedForCharts.length < 2) {
+                    slopeTextEl.innerHTML = "Yetersiz Veri";
+                    slopeTextEl.style.color = "#888";
+                } else {
+                    const periodToggle = document.getElementById('customTrendPeriodToggle');
+                    const period = periodToggle ? periodToggle.getAttribute('data-period') : 'week';
+                    const val = period === 'week' ? mainTrendData.slopePerWeek : mainTrendData.slopePerMonth;
+                    const periodText = period === 'week' ? 'hf' : 'ay';
+                    
+                    const sign = val > 0 ? "+" : "";
+                    const icon = val > 0 ? '<i class="fa-solid fa-arrow-trend-up"></i>' : (val < 0 ? '<i class="fa-solid fa-arrow-trend-down"></i>' : '<i class="fa-solid fa-minus"></i>');
+
+                    slopeTextEl.innerHTML = `${icon} ${sign}${val.toFixed(2)} net/${periodText}`;
+                    if (val > 0) slopeTextEl.style.color = "#28a745"; 
+                    else if (val < 0) slopeTextEl.style.color = "#d9534f"; 
+                    else slopeTextEl.style.color = "#888"; 
+                }
+            }
+
+            if (isTrendlineActive && mainTrendData.points.length >= 2) {
+                mainDatasets.push({
+                    label: 'Eğilim (Trend)', data: mainTrendData.points, borderColor: trendColor, borderWidth: 2,
+                    borderDash: [5, 5], pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: 1
+                });
+            }
+
+            // ORTAK GRAFİK EKSEN VE TOOLTIP AYARLARI (Zaman Odaklı)
+            const commonChartOptions = {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false }, 
+                    tooltip: { 
+                        backgroundColor: 'rgba(0,0,0,0.8)', titleFont: { size: 13 }, bodyFont: { size: 14, weight: 'bold' }, 
+                        callbacks: { 
+                            title: (ctx) => {
+                                const raw = ctx[0].raw;
+                                if(raw && raw.isTrend) return 'Lineer Fit (Trend)';
+                                if(raw && raw.title) return raw.title + '\n(' + raw.dateStr + ')';
+                                return '';
+                            }, 
+                            label: (ctx) => {
+                                if(ctx.datasetIndex === 1) return ' Beklenen: ' + ctx.parsed.y.toFixed(2) + ' Net';
+                                return ' ' + ctx.parsed.y + ' Net'; 
+                            }
+                        } 
+                    } 
+                },
+                scales: { 
+                    x: { 
+                        type: 'linear', // YENİ: Zaman eksenini orantılı çizen sistem
+                        min: xAxisMin,
+                        max: xAxisMax,
+                        grid: { display: false }, 
+                        ticks: { 
+                            font: { weight: 'bold' },
+                            callback: function(value) {
+                                const d = new Date(value);
+                                return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+                            }
+                        } 
+                    }, 
+                    y: { beginAtZero: true, border: { dash: [5, 5] }, grid: { color: '#f0f4f8' } } 
+                }
+            };
+
             expandedMainChartInstance = new Chart(mainChartCanvas, {
                 type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Genel Net', data: mainNets, borderColor: mainColor, backgroundColor: mainBgColor,
-                        borderWidth: 3, pointBackgroundColor: '#fff', pointBorderColor: mainColor, pointBorderWidth: 3,
-                        pointRadius: 6, pointHoverRadius: 8, fill: true, tension: 0.3 
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', titleFont: { size: 13 }, bodyFont: { size: 14, weight: 'bold' }, callbacks: { title: (ctx) => titles[ctx[0].dataIndex] + '\n(' + labels[ctx[0].dataIndex] + ')', label: (ctx) => ' ' + ctx.parsed.y + ' Net' } } },
-                    scales: { x: { grid: { display: false }, ticks: { font: { weight: 'bold' } } }, y: { beginAtZero: true, border: { dash: [5, 5] }, grid: { color: '#f0f4f8' } } }
-                }
+                data: { datasets: mainDatasets }, // "labels" dizisi silindi, direkt {x,y} okunuyor!
+                options: commonChartOptions
             });
 
             // 7. ALT GRAFİKLERİ ÇİZ
@@ -8438,9 +8647,29 @@
             allSubjects.forEach(sub => {
                 if(!subjectMap[sub].some(val => val !== null)) return;
                 const id = 'subjChart_' + sub.replace(/[\s-]/g, ''); 
+
+                const subDataWithDates = sortedForCharts.map((e, idx) => ({ date: e.date, net: subjectMap[sub][idx] }));
+                const subTrendData = calculateLinearFitWithNulls(subDataWithDates);
+                
+                let trendHtml = '';
+                if (isTrendlineActive && subTrendData.points.length >= 2) {
+                    const periodToggle = document.getElementById('customTrendPeriodToggle');
+                    const period = periodToggle ? periodToggle.getAttribute('data-period') : 'week';
+                    const pVal = period === 'week' ? subTrendData.slopePerWeek : subTrendData.slopePerMonth;
+                    const pText = period === 'week' ? 'hf' : 'ay';
+                    
+                    const pSign = pVal > 0 ? "+" : "";
+                    const pColor = pVal > 0 ? "#28a745" : (pVal < 0 ? "#d9534f" : "#6c757d");
+                    const pIcon = pVal > 0 ? '<i class="fa-solid fa-arrow-trend-up"></i>' : (pVal < 0 ? '<i class="fa-solid fa-arrow-trend-down"></i>' : '<i class="fa-solid fa-minus"></i>');
+                    
+                    trendHtml = `<span style="font-size: 0.75em; margin-left: 8px; color: ${pColor}; background: ${pColor}20; padding: 3px 8px; border-radius: 12px; vertical-align: middle;">${pIcon} ${pSign}${pVal.toFixed(2)} net/${pText}</span>`;
+                }
+
                 subjectsContainer.innerHTML += `
                     <div style="background: #fff; border-radius: 14px; padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); border: 1px solid #eef2f5;">
-                        <h5 style="margin-bottom: 10px; color: #444; font-size: 14px; text-align:center; font-weight: 800;">${sub}</h5>
+                        <h5 style="margin-bottom: 10px; color: #444; font-size: 14px; text-align:center; font-weight: 800; display:flex; justify-content:center; align-items:center;">
+                            ${sub} ${trendHtml}
+                        </h5>
                         <div style="height: 170px; position: relative;"><canvas id="${id}"></canvas></div>
                     </div>`;
             });
@@ -8451,23 +8680,83 @@
                 if(!canvas) return;
                 const color = subjectColors[colorIndex % subjectColors.length]; colorIndex++;
 
-                expandedSubjectChartInstances[sub] = new Chart(canvas, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: sub + ' Neti', data: subjectMap[sub], borderColor: color, backgroundColor: color + '20', 
-                            borderWidth: 2, pointBackgroundColor: '#fff', pointBorderColor: color, pointBorderWidth: 2,
-                            pointRadius: 4, pointHoverRadius: 6, spanGaps: true, fill: true, tension: 0.2
-                        }]
-                    },
-                    options: {
-                        responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (ctx) => titles[ctx[0].dataIndex] + '\n(' + labels[ctx[0].dataIndex] + ')', label: (ctx) => ' ' + ctx.parsed.y + ' Net' } } },
-                        scales: { x: { display: true, grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 45 } }, y: { beginAtZero: true, border: { dash: [3, 3] }, grid: { color: '#f8f9fa' } } }
+                // SADECE GİRİLEN NOKTALAR İÇİN VERİ (x ve y)
+                const subData = [];
+                sortedForCharts.forEach((e, idx) => {
+                    const netVal = subjectMap[sub][idx];
+                    if(netVal !== null) {
+                        subData.push({
+                            x: new Date(e.date).getTime(),
+                            y: parseFloat(netVal),
+                            title: e.title,
+                            dateStr: formatDateToTurkish(e.date)
+                        });
                     }
                 });
+
+                const subDatasets = [{
+                    label: sub + ' Neti', data: subData, borderColor: color, backgroundColor: color + '20', 
+                    borderWidth: 2, pointBackgroundColor: '#fff', pointBorderColor: color, pointBorderWidth: 2,
+                    pointRadius: 4, pointHoverRadius: 6, spanGaps: true, fill: true, tension: 0.2, order: 2
+                }];
+
+                const subDataWithDates = sortedForCharts.map((e, idx) => ({ date: e.date, net: subjectMap[sub][idx] }));
+                const subTrendData = calculateLinearFitWithNulls(subDataWithDates);
+
+                if (isTrendlineActive && subTrendData.points.length >= 2) {
+                    subDatasets.push({
+                        label: 'Eğilim (Trend)', data: subTrendData.points, borderColor: trendColor, borderWidth: 2,
+                        borderDash: [5, 5], pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: 1
+                    });
+                }
+
+                // Alt grafik ayarlarını klonla ve küçük değişiklikler yap
+                const subjOptions = JSON.parse(JSON.stringify(commonChartOptions));
+                subjOptions.scales.x.ticks.font = { size: 9 };
+                subjOptions.scales.x.ticks.maxRotation = 45;
+                subjOptions.scales.y.border = { dash: [3, 3] };
+                subjOptions.scales.y.grid.color = '#f8f9fa';
+                
+                // Klonlanan objede fonksiyonlar kaybolduğu için geri ekliyoruz
+                subjOptions.plugins.tooltip.callbacks.title = commonChartOptions.plugins.tooltip.callbacks.title;
+                subjOptions.plugins.tooltip.callbacks.label = commonChartOptions.plugins.tooltip.callbacks.label;
+                subjOptions.scales.x.ticks.callback = commonChartOptions.scales.x.ticks.callback;
+
+                expandedSubjectChartInstances[sub] = new Chart(canvas, {
+                    type: 'line',
+                    data: { datasets: subDatasets },
+                    options: subjOptions
+                });
             });
+        };
+
+        // Detaylı analizdeki Lineer Fit şalteri ve Periyot seçiciyi dinleyen kod
+        document.getElementById('expandedTrendlineToggle')?.addEventListener('change', () => {
+            if (typeof window.renderExpandedExamsView === 'function') window.renderExpandedExamsView();
+        });
+        // YENİ: HAFTALIK/AYLIK ŞIK BUTON (HAP TASARIM) GEÇİŞ MOTORU
+        window.toggleTrendPeriod = function() {
+            const toggle = document.getElementById('customTrendPeriodToggle');
+            if(!toggle) return;
+            
+            const current = toggle.getAttribute('data-period');
+            const newPeriod = current === 'week' ? 'month' : 'week';
+            toggle.setAttribute('data-period', newPeriod); // Hafızayı güncelle
+            
+            const weekBtn = document.getElementById('periodWeekBtn');
+            const monthBtn = document.getElementById('periodMonthBtn');
+            
+            // Renk ve Gölge Animasyonları
+            if(newPeriod === 'week') {
+                weekBtn.style.background = '#007bff'; weekBtn.style.color = '#fff'; weekBtn.style.boxShadow = '0 2px 4px rgba(0,123,255,0.3)';
+                monthBtn.style.background = 'transparent'; monthBtn.style.color = '#6c757d'; monthBtn.style.boxShadow = 'none';
+            } else {
+                monthBtn.style.background = '#007bff'; monthBtn.style.color = '#fff'; monthBtn.style.boxShadow = '0 2px 4px rgba(0,123,255,0.3)';
+                weekBtn.style.background = 'transparent'; weekBtn.style.color = '#6c757d'; weekBtn.style.boxShadow = 'none';
+            }
+            
+            // Tıklandığı an grafikleri yenile
+            if (typeof window.renderExpandedExamsView === 'function') window.renderExpandedExamsView();
         };
 
         // --- ÇOKLU DENEME SİLME MODU ---
@@ -8519,18 +8808,6 @@
             }
         });
 
-        // YENİ BİR DENEME EKLENDİĞİNDE VEYA SİLİNDİĞİNDE OTOMATİK GÜNCELLENMESİ İÇİN KANCA!
-        // Eski "renderExamsToScreen" fonksiyonunu devralıp üstüne kancayı ekliyoruz
-        const originalRenderExamsToScreen = window.renderExamsToScreen;
-        window.renderExamsToScreen = function() {
-            if(typeof originalRenderExamsToScreen === 'function') originalRenderExamsToScreen();
-            
-            // Eğer Büyük Analiz ekranı açıksa onu da anında güncelle
-            if (expandedExamsModal && expandedExamsModal.style.display === 'flex') {
-                renderExpandedExamsView();
-            }
-        };
-
         // --- ANA SAYFAYA DÖNÜŞ ANİMASYONU ---
         document.getElementById('goHomeBtn').addEventListener('click', function(e) {
             e.preventDefault(); 
@@ -8545,6 +8822,120 @@
             // ARADAKİ SAHTE EKRANI KALDIRDIK! Hiç beklemeden anında index.html'e (2. Ekrana) geçiş yapıyoruz.
             window.location.href = 'index.html'; 
         });
+
+        // =================================================================
+        // --- AKILLI FİLTRE DEĞİŞİKLİK VE ONAY MOTORU ---
+        // =================================================================
+
+        // 1. Filtreleri Temizle Butonu (Sadece UI kutularını sıfırlar, arka planı beklemede bırakır)
+        const oldClearBtn = document.getElementById('clearExamFilterBtn');
+        if(oldClearBtn) {
+            const newClearBtn = oldClearBtn.cloneNode(true);
+            oldClearBtn.parentNode.replaceChild(newClearBtn, oldClearBtn);
+            
+            newClearBtn.addEventListener('click', () => {
+                const updateCustomSelect = (inputId, val) => {
+                    const hiddenInput = document.getElementById(inputId);
+                    if (!hiddenInput) return;
+                    hiddenInput.value = val;
+                    const wrapper = hiddenInput.closest('.task-custom-select');
+                    if(!wrapper) return;
+                    const options = wrapper.querySelectorAll('.tcs-option');
+                    let foundText = "";
+                    options.forEach(opt => {
+                        if(opt.getAttribute('data-value') === val) {
+                            opt.classList.add('selected');
+                            foundText = opt.innerText;
+                        } else {
+                            opt.classList.remove('selected');
+                        }
+                    });
+                    const textSpan = wrapper.querySelector('.tcs-text');
+                    if(textSpan && foundText) textSpan.innerText = foundText;
+                };
+
+                updateCustomSelect('ef-datePreset', 'all');
+                document.getElementById('ef-customDateGroup').style.display = 'none';
+                document.getElementById('ef-startDate').value = '';
+                document.getElementById('ef-endDate').value = '';
+
+                updateCustomSelect('ef-subject', 'total');
+                document.getElementById('ef-minNet').value = '';
+                document.getElementById('ef-maxNet').value = '';
+                if(window.updateMaxNetLimits) window.updateMaxNetLimits('total');
+            });
+        }
+
+        // 2. Çarpı (X) butonuna basıldığında DEĞİŞİKLİK KONTROLÜ
+        const closeFilterBtnNode = document.getElementById('closeExamFilterModalBtn');
+        if (closeFilterBtnNode) {
+            const newCloseFilterBtn = closeFilterBtnNode.cloneNode(true);
+            closeFilterBtnNode.parentNode.replaceChild(newCloseFilterBtn, closeFilterBtnNode);
+            
+            newCloseFilterBtn.addEventListener('click', () => {
+                const currentPreset = document.getElementById('ef-datePreset').value;
+                const currentStart = document.getElementById('ef-startDate').value;
+                const currentEnd = document.getElementById('ef-endDate').value;
+                const currentSubject = document.getElementById('ef-subject').value;
+                const currentMin = document.getElementById('ef-minNet').value;
+                const currentMax = document.getElementById('ef-maxNet').value;
+
+                // DÜZELTİLEN KISIM: Sistemdeki aktif filtreyi DOĞRUDAN çağırıyoruz (window eklentisini sildik)
+                const activeFilter = advExamFilter;
+                const safeStr = (val) => (val === undefined || val === null) ? '' : String(val).trim();
+
+                // Ekranda gözüken değerler ile arka planda uygulanan filtreler arasında fark var mı?
+                const isValueChanged = (
+                    safeStr(currentPreset) !== safeStr(activeFilter.preset) ||
+                    safeStr(currentStart) !== safeStr(activeFilter.start) ||
+                    safeStr(currentEnd) !== safeStr(activeFilter.end) ||
+                    safeStr(currentSubject) !== safeStr(activeFilter.subject) ||
+                    safeStr(currentMin) !== safeStr(activeFilter.min) ||
+                    safeStr(currentMax) !== safeStr(activeFilter.max)
+                );
+
+                if (isValueChanged) {
+                    // Değişiklik varsa (veya temizleye basılmışsa) uyarı ver
+                    document.getElementById('filterClearConfirmModal').style.display = 'flex';
+                } else {
+                    // Hiçbir fark yoksa direkt kapat
+                    document.getElementById('examFilterModal').style.display = 'none';
+                }
+            });
+        }
+
+        // 3. Onay Modalındaki "Evet, Uygula" Butonu
+        const yesFilterClearBtn = document.getElementById('yesFilterClearBtn');
+        if(yesFilterClearBtn) {
+            const newYesBtn = yesFilterClearBtn.cloneNode(true);
+            yesFilterClearBtn.parentNode.replaceChild(newYesBtn, yesFilterClearBtn);
+            
+            newYesBtn.addEventListener('click', () => {
+                // Kendi kodlamak yerine, senin yazdığın hata korumalı ANA UYGULA butonunu tetikliyoruz!
+                const applyBtn = document.getElementById('applyExamFilterBtn');
+                if(applyBtn) applyBtn.click();
+                
+                document.getElementById('filterClearConfirmModal').style.display = 'none';
+            });
+        }
+
+        // 4. Onay Modalındaki "Vazgeç" Butonu
+        const cancelFilterChangeBtn = document.getElementById('cancelFilterChangeBtn');
+        if(cancelFilterChangeBtn) {
+            const newCancelBtn = cancelFilterChangeBtn.cloneNode(true);
+            cancelFilterChangeBtn.parentNode.replaceChild(newCancelBtn, cancelFilterChangeBtn);
+            
+            newCancelBtn.addEventListener('click', () => {
+                document.getElementById('filterClearConfirmModal').style.display = 'none';
+                
+                // Uyarıdan vazgeçildiği için ekrandaki kutuları sistemdeki orijinal haline geri döndür
+                if (typeof window.syncExamModalsWithState === 'function') {
+                    window.syncExamModalsWithState();
+                }
+                
+                document.getElementById('examFilterModal').style.display = 'none';
+            });
+        }
 
     </script>
 
